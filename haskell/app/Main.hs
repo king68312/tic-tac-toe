@@ -40,24 +40,32 @@ main = do
         [ SetConsoleIntensity BoldIntensity,
           SetColor Foreground Vivid Red
         ]
+      putStrLn "please input your direction"
       putStrLn "['x', 'x', 'x']"
       putStrLn "['x', 'o', 'x']"
       putStrLn "['x', 'x', 'x']"
-      putStrLn "please input your direction"
-      c <- getChar
-      case c of
-        '\ESC' -> do
-          -- \^[
-          _ <- getChar
-          d <- getChar
-          case d of
-            'A' -> putStrLn "up"
-            'B' -> putStrLn "down"
-            'C' -> putStrLn "right"
-            'D' -> putStrLn "left"
-            _ -> putStrLn "wrong direction!!"
-        _ -> putStrLn "not arrow key"
-
+      saveCursor
+      let loop :: IO ()
+          loop = do
+            c <- getChar
+            case c of
+              'q' -> do
+                restoreCursor
+                hFlush stdout
+              '\ESC' -> do
+                -- \^[
+                _ <- getChar
+                d <- getChar
+                case d of
+                  'A' -> cursorUp 2
+                  'B' -> cursorDown 2
+                  'C' -> cursorForward 2
+                  'D' -> cursorBackward 2
+                  _ -> putStrLn "wrong direction!!"
+                hFlush stdout
+                loop
+              _ -> loop
+      loop
     -- line1 <- getLine
     -- let a = read line1 :: Int
     -- cursorDown (a)
